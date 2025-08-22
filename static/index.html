@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文献深度分析助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #1e3a8a;
+            --primary-dark: #1e2a5a;
+            --primary-light: #3b82f6;
+            --accent: #10b981;
+            --bg-main: #f8fafc;
+            --bg-white: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+            height: 100vh;
+            display: flex;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            overflow: hidden;
+        }
+        
+        /* 主容器 */
+        .container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            padding: 20px;
+            gap: 12px;
+        }
+        
+        /* 左侧容器 - 40% */
+        .left-container {
+            width: 40%;
+            min-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        /* 右侧容器 - 60% */
+        .right-container {
+            flex: 1;
+            min-width: 500px;
+            display: flex;
+        }
+        
+        /* 面板通用样式 */
+        .panel {
+            background: var(--bg-white);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px var(--shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* PDF 面板 */
+        .pdf-panel {
+            flex: 1.2;
+        }
+        
+        /* 聊天面板 */
+        .chat-panel {
+            flex: 1;
+            min-height: 300px;
+        }
+        
+        /* 报告面板 */
+        .report-panel {
+            flex: 1;
+        }
+        
+        /* 面板头部 */
+        .panel-header {
+            padding: 16px 20px;
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .panel-header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .panel-header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* 工具按钮 */
+        .tool-btn {
+            padding: 4px 8px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .tool-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        /* 缩放控制 */
+        .zoom-controls {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 4px;
+            background: var(--bg-main);
+            border-radius: 4px;
+        }
+        
+        .zoom-btn {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+        
+        .zoom-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .zoom-level {
+            font-size: 11px;
+            color: var(--text-secondary);
+            min-width: 40px;
+            text-align: center;
+        }
+        
+        /* 面板内容 */
+        .panel-content {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* 全屏模式 */
+        .fullscreen-mode .left-container,
+        .fullscreen-mode .resizer-vertical {
+            display: none;
+        }
+        
+        .fullscreen-mode .right-container {
+            width: 100% !important;
+        }
+        
+        /* 分析进度 */
+        .analysis-progress {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .progress-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .progress-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--border);
+            transition: all 0.3s;
+        }
+        
+        .progress-item.active .progress-dot {
+            background: var(--accent);
+            animation: pulse 1s infinite;
+        }
+        
+        .progress-item.done .progress-dot {
+            background: var(--accent);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+        
+        /* 导航标签 */
+        .report-tabs {
+            display: none;
+            background: var(--bg-main);
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+            flex-shrink: 0;
+        }
+        
+        .tab-item {
+            padding: 12px 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 2px solid transparent;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .tab-item:hover {
+            color: var(--primary);
+            background: rgba(30, 58, 138, 0.05);
+        }
+        
+        .tab-item.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: var(--bg-white);
+        }
+        
+        /* 报告内容容器 */
+        .report-content-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        
+        /* 报告内容 */
+        .report-content {
+            padding: 24px;
+        }
+        
+        .report-section {
+            display: none;
+        }
+        
+        .report-section.active {
+            display: block;
+        }
+        
+        .report-section h2 {
+            color: var(--primary);
+            font-size: 20px;
+            margin: 0 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border);
+        }
+        
+        .report-section h3 {
+            color: var(--text-primary);
+            font-size: 16px;
+            margin: 24px 0 12px;
+            font-weight: 600;
+        }
+        
+        .report-section h4 {
+            color: var(--text-primary);
+            font-size: 14px;
+            margin: 16px 0 8px;
+            font-weight: 600;
+        }
+        
+        /* 信息卡片 */
+        .info-card {
+            background: var(--bg-main);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 16px 0;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            gap: 12px;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+        
+        .info-value {
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+        
+        /* 图表分析卡片 */
+        .figure-card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 16px 0;
+            background: var(--bg-white);
+        }
+        
+        .figure-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .figure-badge {
+            background: var(--primary);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+        
+        /* 列表样式 */
+        .styled-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .styled-list li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .styled-list li:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+        }
+        
+        /* 创新点卡片 */
+        .innovation-card {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-left: 4px solid var(--primary);
+            padding: 16px;
+            margin: 16px 0;
+            border-radius: 4px;
+        }
+        
+        .innovation-title {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        
+        /* 局限性卡片 */
+        .limitation-card {
+            background: #fef2f2;
+            border-left: 4px solid #ef4444;
+            padding: 16px;
+            margin: 16px 0;
+            border-radius: 4px;
+        }
+        
+        /* PDF 查看器 */
+        #pdf-viewer {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text-secondary);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #pdf-viewer iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 8px;
+            background: var(--bg-white);
+            transform-origin: top left;
+        }
+        
+        /* 上传区域 */
+        .upload-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 40px;
+        }
+        
+        .upload-icon {
+            width: 64px;
+            height: 64px;
+            color: var(--border);
+        }
+        
+        .upload-btn {
+            padding: 10px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .upload-btn:hover {
+            background: var(--primary-dark);
+        }
+        
+        /* 聊天区域 */
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .message {
+            padding: 10px 14px;
+            border-radius: 12px;
+            max-width: 85%;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.user {
+            background: var(--primary);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .message.assistant {
+            background: var(--bg-main);
+            color: var(--text-primary);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .message.system {
+            background: linear-gradient(135deg, var(--bg-main), rgba(30, 58, 138, 0.05));
+            color: var(--text-secondary);
+            align-self: center;
+            font-size: 13px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        
+        /* 输入区域 */
+        .chat-input {
+            display: flex;
+            padding: 16px;
+            border-top: 1px solid var(--border);
+            gap: 10px;
+            background: var(--bg-main);
+            flex-shrink: 0;
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+            background: var(--bg-white);
+        }
+        
+        .chat-input input:focus {
+            border-color: var(--primary);
+        }
+        
+        .chat-input button {
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: 500;
+        }
+        
+        .chat-input button:hover:not(:disabled) {
+            background: var(--primary-dark);
+        }
+        
+        .chat-input button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* 分隔条 */
+        .resizer-vertical {
+            width: 4px;
+            background: var(--border);
+            cursor: col-resize;
+            position: relative;
+            transition: background 0.3s;
+            flex-shrink: 0;
+        }
+        
+        .resizer-vertical:hover {
+            background: var(--primary-light);
+        }
+        
+        .resizer-horizontal {
+            height: 4px;
+            background: var(--border);
+            cursor: row-resize;
+            transition: background 0.3s;
+            flex-shrink: 0;
+        }
+        
+        .resizer-horizontal:hover {
+            background: var(--primary-light);
+        }
+        
+        /* 思考动画 */
+        .thinking-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 12px;
+            background: var(--bg-main);
+            border-radius: 12px;
+            margin: 8px 0;
+        }
+        
+        .thinking-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: thinking 1.4s ease-in-out infinite;
+        }
+        
+        .thinking-dot:nth-child(1) { animation-delay: -0.32s; }
+        .thinking-dot:nth-child(2) { animation-delay: -0.16s; }
+        .thinking-dot:nth-child(3) { animation-delay: 0; }
+        
+        @keyframes thinking {
+            0%, 80%, 100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+        }
+        
+        /* 滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+        
+        /* 空状态 */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-secondary);
+            gap: 16px;
+        }
+        
+        .empty-icon {
+            font-size: 48px;
+            opacity: 0.3;
+        }
+        
+        .empty-text {
+            font-size: 14px;
+        }
+        
+        /* 加载动画 */
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 左侧容器 -->
+        <div class="left-container" id="leftContainer">
+            <!-- PDF 面板 -->
+            <div class="panel pdf-panel" id="pdfPanel">
+                <div class="panel-header">
+                    <div class="panel-header-left">
+                        <span class="icon">📄</span>
+                        <span>PDF 原文</span>
+                    </div>
+                    <div class="panel-header-right">
+                        <div class="analysis-progress" id="analysis-progress">
+                            <div class="progress-item" data-step="extract">
+                                <div class="progress-dot"></div>
+                                <span>提取</span>
+                            </div>
+                            <div class="progress-item" data-step="metadata">
+                                <div class="progress-dot"></div>
+                                <span>元数据</span>
+                            </div>
+                            <div class="progress-item" data-step="background">
+                                <div class="progress-dot"></div>
+                                <span>背景</span>
+                            </div>
+                            <div class="progress-item" data-step="methods">
+                                <div class="progress-dot"></div>
+                                <span>方法</span>
+                            </div>
+                            <div class="progress-item" data-step="results">
+                                <div class="progress-dot"></div>
+                                <span>结果</span>
+                            </div>
+                            <div class="progress-item" data-step="complete">
+                                <div class="progress-dot"></div>
+                                <span>完成</span>
+                            </div>
+                        </div>
+                        <div class="zoom-controls" id="pdf-zoom-controls" style="display: none;">
+                            <button class="zoom-btn" onclick="adjustPdfZoom(-10)">－</button>
+                            <span class="zoom-level" id="pdf-zoom-level">100%</span>
+                            <button class="zoom-btn" onclick="adjustPdfZoom(10)">＋</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div id="pdf-viewer">
+                        <div class="upload-area">
+                            <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" 
+                                    d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z">
+                                </path>
+                            </svg>
+                            <input type="file" id="file-input" accept=".pdf" style="display: none;">
+                            <button class="upload-btn" onclick="document.getElementById('file-input').click()">
+                                选择 PDF 文件
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 水平分隔条 -->
+            <div class="resizer-horizontal" id="hResizer"></div>
+            
+            <!-- 聊天面板 -->
+            <div class="panel chat-panel" id="chatPanel">
+                <div class="panel-header">
+                    <div class="panel-header-left">
+                        <span class="icon">💬</span>
+                        <span>智能问答</span>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="message system">
+                            欢迎使用深度文献分析助手
+                        </div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="question-input" placeholder="输入您的问题...">
+                        <button onclick="sendQuestion()" id="send-btn">发送</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 垂直分隔条 -->
+        <div class="resizer-vertical" id="vResizer"></div>
+        
+        <!-- 右侧报告面板 -->
+        <div class="right-container" id="rightContainer">
+            <div class="panel report-panel">
+                <div class="panel-header">
+                    <div class="panel-header-left">
+                        <span class="icon">📊</span>
+                        <span>深度分析报告</span>
+                    </div>
+                    <div class="panel-header-right">
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" onclick="adjustReportZoom(-10)">－</button>
+                            <span class="zoom-level" id="report-zoom-level">100%</span>
+                            <button class="zoom-btn" onclick="adjustReportZoom(10)">＋</button>
+                        </div>
+                        <button class="tool-btn" onclick="toggleFullscreen()">
+                            <span id="fullscreen-icon">⛶</span> 全屏
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="panel-content">
+                    <!-- 标签导航 -->
+                    <div class="report-tabs" id="report-tabs">
+                        <button class="tab-item active" onclick="switchTab('overview', this)">概览</button>
+                        <button class="tab-item" onclick="switchTab('background', this)">研究背景</button>
+                        <button class="tab-item" onclick="switchTab('methods', this)">研究方法</button>
+                        <button class="tab-item" onclick="switchTab('results', this)">结果分析</button>
+                        <button class="tab-item" onclick="switchTab('figures', this)">图表解读</button>
+                        <button class="tab-item" onclick="switchTab('discussion', this)">创新与展望</button>
+                    </div>
+                    
+                    <!-- 报告内容容器 -->
+                    <div class="report-content-wrapper">
+                        <div class="report-content" id="report-content">
+                            <div class="empty-state">
+                                <div class="empty-icon">📚</div>
+                                <div class="empty-text">等待上传文献</div>
+                                <div class="empty-text" style="font-size: 12px; opacity: 0.7;">
+                                    深度分析将包含：背景动机 • 方法创新 • 逐图解读 • 贡献总结
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/static/frontend.js"></script>
+</body>
+</html>
