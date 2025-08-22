@@ -1,437 +1,615 @@
-/**
- * report-renderer.js - 报告渲染模块
- * 负责将分析结果渲染为HTML
- */
+// report-renderer.js - 修复版报告渲染器
 
-class ReportRenderer {
-    constructor(data) {
-        this.data = data;
+/**
+ * 渲染完整的深度分析报告
+ * @param {Object} data - 后端返回的分析数据
+ */
+function renderDetailedReport(data) {
+    console.log('开始渲染报告:', data);
+    
+    // 确保所有必要的容器存在
+    const reportContent = document.getElementById('report-content');
+    if (!reportContent) {
+        console.error('找不到报告容器');
+        return;
     }
     
-    render() {
-        let html = '';
+    // 清空现有内容
+    reportContent.innerHTML = '';
+    
+    // 创建所有章节
+    const sections = [
+        { id: 'overview', title: '论文概览', renderer: renderOverviewSection },
+        { id: 'background', title: '研究背景', renderer: renderBackgroundSection },
+        { id: 'methods', title: '研究方法', renderer: renderMethodsSection },
+        { id: 'results', title: '结果分析', renderer: renderResultsSection },
+        { id: 'main-figures', title: '主图解读', renderer: renderMainFiguresSection },
+        { id: 'supp-figures', title: '附图解读', renderer: renderSuppFiguresSection },
+        { id: 'discussion', title: '创新与展望', renderer: renderDiscussionSection }
+    ];
+    
+    // 渲染每个章节
+    sections.forEach(section => {
+        const sectionDiv = document.createElement('div');
+        sectionDiv.id = `section-${section.id}`;
+        sectionDiv.className = 'report-section';
+        if (section.id === 'overview') {
+            sectionDiv.classList.add('active');
+        }
         
-        // 1. 概览部分
-        html += this.renderOverview();
+        try {
+            sectionDiv.innerHTML = section.renderer(data);
+        } catch (error) {
+            console.error(`渲染 ${section.title} 失败:`, error);
+            sectionDiv.innerHTML = `
+                <h2>${section.title}</h2>
+                <div class="empty-state">
+                    <div class="empty-text">该部分暂无数据</div>
+                </div>
+            `;
+        }
         
-        // 2. 研究背景
-        html += this.renderBackground();
+        reportContent.appendChild(sectionDiv);
+    });
+    
+    // 显示标签导航
+    document.getElementById('report-tabs').style.display = 'flex';
+}
+
+/**
+ * 渲染概览章节
+ */
+function renderOverviewSection(data) {
+    const getValue = (value, defaultValue = '—') => {
+        return value || defaultValue;
+    };
+    
+    const getAuthors = () => {
+        if (Array.isArray(data.authors) && data.authors.length > 0) {
+            return data.authors.join(', ');
+        }
+        return '—';
+    };
+    
+    let html = `
+        <h2>📚 论文概览</h2>
+        <div class="info-card">
+            <div class="info-grid">
+                <span class="info-label">中文标题</span>
+                <span class="info-value">${getValue(data.title_cn)}</span>
+                
+                <span class="info-label">英文标题</span>
+                <span class="info-value">${getValue(data.title)}</span>
+                
+                <span class="info-label">作者</span>
+                <span class="info-value">${getAuthors()}</span>
+                
+                <span class="info-label">机构</span>
+                <span class="info-value">${getValue(data.institution)}</span>
+                
+                <span class="info-label">期刊</span>
+                <span class="info-value">${getValue(data.journal)}</span>
+                
+                <span class="info-label">发表时间</span>
+                <span class="info-value">${getValue(data.publication_date)}</span>
+            </div>
+        </div>
         
-        // 3. 研究方法
-        html += this.renderMethods();
-        
-        // 4. 结果分析
-        html += this.renderResults();
-        
-        // 5. 主图解读
-        html += this.renderMainFigures();
-        
-        // 6. 附图解读
-        html += this.renderSupplementaryFigures();
-        
-        // 7. 创新与展望
-        html += this.renderDiscussion();
-        
-        return html;
+        <div class="summary-box">
+            <h3>📝 核心摘要</h3>
+            <p>${getValue(data.summary, '正在分析论文核心内容...')}</p>
+        </div>
+    `;
+    
+    return html;
+}
+
+/**
+ * 渲染研究背景章节
+ */
+function renderBackgroundSection(data) {
+    const bg = data.background || {};
+    
+    let html = `
+        <h2>🎯 研究背景</h2>
+    `;
+    
+    if (bg.motivation) {
+        html += `
+            <div class="content-section">
+                <h3>研究动机</h3>
+                <p>${bg.motivation}</p>
+            </div>
+        `;
     }
     
-    renderOverview() {
-        const data = this.data;
-        let html = '<div id="section-overview" class="report-section active">';
-        html += '<h2>论文概览</h2>';
-        
-        html += '<div class="info-card"><div class="info-grid">';
-        
-        const fields = [
-            { label: '中文标题', value: data.title_cn },
-            { label: '英文标题', value: data.title },
-            { label: '作者', value: data.authors ? data.authors.join(', ') : null },
-            { label: '机构', value: data.affiliations ? data.affiliations.join('; ') : null },
-            { label: '期刊', value: data.journal },
-            { label: '发表年份', value: data.year },
-            { label: '关键词', value: data.keywords ? data.keywords.join(', ') : null },
-            { label: 'DOI', value: data.doi }
-        ];
-        
-        fields.forEach(field => {
-            html += '<span class="info-label">' + field.label + '</span>';
-            html += '<span class="info-value">' + (field.value || '—') + '</span>';
+    if (bg.problem) {
+        html += `
+            <div class="content-section">
+                <h3>核心问题</h3>
+                <p>${bg.problem}</p>
+            </div>
+        `;
+    }
+    
+    if (bg.significance) {
+        html += `
+            <div class="content-section">
+                <h3>研究意义</h3>
+                <p>${bg.significance}</p>
+            </div>
+        `;
+    }
+    
+    if (bg.key_concepts && bg.key_concepts.length > 0) {
+        html += `
+            <div class="content-section">
+                <h3>关键概念</h3>
+                <ul class="concept-list">
+                    ${bg.key_concepts.map(concept => `<li>${concept}</li>`).join('')}
+                </ul>
+            </div>
+        `;
+    }
+    
+    if (!bg.motivation && !bg.problem && !bg.significance) {
+        html += `
+            <div class="empty-state">
+                <div class="empty-text">研究背景分析中...</div>
+            </div>
+        `;
+    }
+    
+    return html;
+}
+
+/**
+ * 渲染研究方法章节
+ */
+function renderMethodsSection(data) {
+    const methods = data.methods || {};
+    
+    let html = `
+        <h2>🔬 研究方法</h2>
+    `;
+    
+    if (methods.overview) {
+        html += `
+            <div class="content-section">
+                <h3>方法概述</h3>
+                <p>${methods.overview}</p>
+            </div>
+        `;
+    }
+    
+    if (methods.steps && methods.steps.length > 0) {
+        html += `
+            <div class="content-section">
+                <h3>实验步骤</h3>
+                <ol class="steps-list">
+                    ${methods.steps.map(step => `<li>${step}</li>`).join('')}
+                </ol>
+            </div>
+        `;
+    }
+    
+    if (methods.key_techniques && methods.key_techniques.length > 0) {
+        html += `
+            <div class="content-section">
+                <h3>关键技术</h3>
+                <div class="tech-tags">
+                    ${methods.key_techniques.map(tech => `<span class="tech-tag">${tech}</span>`).join('')}
+                </div>
+            </div>
+        `;
+    }
+    
+    if (!methods.overview && !methods.steps) {
+        html += `
+            <div class="empty-state">
+                <div class="empty-text">研究方法分析中...</div>
+            </div>
+        `;
+    }
+    
+    return html;
+}
+
+/**
+ * 渲染结果分析章节
+ */
+function renderResultsSection(data) {
+    const results = data.results || {};
+    
+    let html = `
+        <h2>📊 结果分析</h2>
+    `;
+    
+    if (results.main_findings && results.main_findings.length > 0) {
+        html += `
+            <div class="content-section">
+                <h3>主要发现</h3>
+                <ul class="findings-list">
+                    ${results.main_findings.map(finding => `<li>${finding}</li>`).join('')}
+                </ul>
+            </div>
+        `;
+    }
+    
+    if (results.key_metrics && Object.keys(results.key_metrics).length > 0) {
+        html += `
+            <div class="content-section">
+                <h3>关键指标</h3>
+                <div class="metrics-grid">
+                    ${Object.entries(results.key_metrics).map(([key, value]) => `
+                        <div class="metric-item">
+                            <span class="metric-label">${key}</span>
+                            <span class="metric-value">${value}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+    
+    if (results.summary) {
+        html += `
+            <div class="content-section">
+                <h3>结果总结</h3>
+                <p>${results.summary}</p>
+            </div>
+        `;
+    }
+    
+    if (!results.main_findings && !results.summary) {
+        html += `
+            <div class="empty-state">
+                <div class="empty-text">结果分析中...</div>
+            </div>
+        `;
+    }
+    
+    return html;
+}
+
+/**
+ * 渲染主图解读章节
+ */
+function renderMainFiguresSection(data) {
+    const figures = data.main_figures || {};
+    
+    let html = `
+        <h2>🖼️ 主图解读</h2>
+    `;
+    
+    if (figures.figures && figures.figures.length > 0) {
+        figures.figures.forEach(fig => {
+            html += `
+                <div class="figure-card">
+                    <h3>${fig.id}: ${fig.title || '图表'}</h3>
+                    <div class="figure-content">
+                        <p><strong>描述：</strong>${fig.description || '—'}</p>
+                        ${fig.findings ? `<p><strong>发现：</strong>${fig.findings}</p>` : ''}
+                    </div>
+                </div>
+            `;
         });
-        
-        html += '</div></div>';
-        html += '</div>';
-        
-        return html;
     }
     
-    renderBackground() {
-        const bg = this.data.background;
-        if (!bg) return '';
-        
-        let html = '<div id="section-background" class="report-section">';
-        html += '<h2>研究背景</h2>';
-        
-        if (bg.research_gap) {
-            html += '<h3>研究空白</h3>';
-            html += '<p>' + bg.research_gap + '</p>';
-        }
-        
-        if (bg.motivation) {
-            html += '<h3>研究动机</h3>';
-            html += '<p>' + bg.motivation + '</p>';
-        }
-        
-        if (bg.research_questions && bg.research_questions.length > 0) {
-            html += '<h3>研究问题</h3>';
-            html += '<ul class="styled-list">';
-            bg.research_questions.forEach(q => {
-                html += '<li>' + q + '</li>';
-            });
-            html += '</ul>';
-        }
-        
-        if (bg.hypotheses && bg.hypotheses.length > 0) {
-            html += '<h3>研究假设</h3>';
-            html += '<ul class="styled-list">';
-            bg.hypotheses.forEach(h => {
-                html += '<li>' + h + '</li>';
-            });
-            html += '</ul>';
-        }
-        
-        if (bg.significance) {
-            html += '<h3>研究意义</h3>';
-            if (bg.significance.theoretical) {
-                html += '<h4>理论意义</h4>';
-                html += '<p>' + bg.significance.theoretical + '</p>';
-            }
-            if (bg.significance.practical) {
-                html += '<h4>实践意义</h4>';
-                html += '<p>' + bg.significance.practical + '</p>';
-            }
-        }
-        
-        if (bg.related_works && bg.related_works.length > 0) {
-            html += '<h3>相关研究</h3>';
-            bg.related_works.forEach(work => {
-                html += '<div class="info-card">';
-                html += '<strong>' + (work.author || '作者') + ' (' + (work.year || '年份') + ')</strong><br>';
-                html += '贡献：' + (work.contribution || '—') + '<br>';
-                if (work.limitation) {
-                    html += '局限：' + work.limitation;
-                }
-                html += '</div>';
-            });
-        }
-        
-        html += '</div>';
-        return html;
+    if (figures.summary) {
+        html += `
+            <div class="content-section">
+                <h3>图表总结</h3>
+                <p>${figures.summary}</p>
+            </div>
+        `;
     }
     
-    renderMethods() {
-        const methods = this.data.methods;
-        if (!methods) return '';
-        
-        let html = '<div id="section-methods" class="report-section">';
-        html += '<h2>研究方法</h2>';
-        
-        if (methods.study_design) {
-            html += '<h3>研究设计</h3>';
-            html += '<p>' + methods.study_design + '</p>';
-        }
-        
-        if (methods.methodology) {
-            html += '<h3>方法论框架</h3>';
-            html += '<p>' + methods.methodology + '</p>';
-        }
-        
-        if (methods.data_source) {
-            html += '<h3>数据来源</h3>';
-            html += '<div class="info-card"><div class="info-grid">';
-            html += '<span class="info-label">数据类型</span>';
-            html += '<span class="info-value">' + (methods.data_source.type || '—') + '</span>';
-            html += '<span class="info-label">样本量</span>';
-            html += '<span class="info-value">' + (methods.data_source.size || '—') + '</span>';
-            html += '<span class="info-label">收集方法</span>';
-            html += '<span class="info-value">' + (methods.data_source.collection || '—') + '</span>';
-            html += '<span class="info-label">时间跨度</span>';
-            html += '<span class="info-value">' + (methods.data_source.period || '—') + '</span>';
-            html += '</div></div>';
-        }
-        
-        if (methods.workflow) {
-            html += '<h3>技术流程</h3>';
-            html += '<div class="info-card" style="font-family: monospace;">';
-            html += methods.workflow;
-            html += '</div>';
-        }
-        
-        if (methods.techniques && methods.techniques.length > 0) {
-            html += '<h3>关键技术</h3>';
-            methods.techniques.forEach(tech => {
-                html += '<div class="info-card">';
-                html += '<strong>' + tech.name + '</strong><br>';
-                html += '目的：' + tech.purpose + '<br>';
-                if (tech.parameters) {
-                    html += '参数：' + tech.parameters;
-                }
-                html += '</div>';
-            });
-        }
-        
-        if (methods.innovations && methods.innovations.length > 0) {
-            html += '<h3>方法创新</h3>';
-            methods.innovations.forEach(inn => {
-                html += '<div class="innovation-card">';
-                html += '<div class="innovation-title">✨ 创新点</div>';
-                html += inn;
-                html += '</div>';
-            });
-        }
-        
-        html += '</div>';
-        return html;
+    if (!figures.figures || figures.figures.length === 0) {
+        html += `
+            <div class="empty-state">
+                <div class="empty-text">图表解析中...</div>
+            </div>
+        `;
     }
     
-    renderResults() {
-        const results = this.data.results;
-        if (!results) return '';
-        
-        let html = '<div id="section-results" class="report-section">';
-        html += '<h2>主要结果</h2>';
-        
-        // 如果有HTML格式的结果，直接使用
-        if (results.html) {
-            html += results.html;
-        } else {
-            // 兼容旧格式
-            if (results.key_findings && results.key_findings.length > 0) {
-                html += '<h3>关键发现</h3>';
-                results.key_findings.forEach((finding, i) => {
-                    html += '<div class="info-card">';
-                    html += '<strong>发现 ' + (i + 1) + '</strong><br>';
-                    html += finding.finding + '<br>';
-                    if (finding.evidence) {
-                        html += '<small>证据：' + finding.evidence + '</small><br>';
-                    }
-                    if (finding.significance) {
-                        html += '<small>显著性：' + finding.significance + '</small>';
-                    }
-                    html += '</div>';
-                });
-            }
-            
-            if (results.statistical_results) {
-                html += '<h3>统计结果</h3>';
-                html += '<div class="info-card">';
-                if (results.statistical_results.main_metrics) {
-                    html += '<p><strong>主要指标：</strong>' + results.statistical_results.main_metrics + '</p>';
-                }
-                if (results.statistical_results.p_values) {
-                    html += '<p><strong>显著性水平：</strong>' + results.statistical_results.p_values + '</p>';
-                }
-                if (results.statistical_results.effect_sizes) {
-                    html += '<p><strong>效应量：</strong>' + results.statistical_results.effect_sizes + '</p>';
-                }
-                html += '</div>';
-            }
-            
-            if (results.patterns && results.patterns.length > 0) {
-                html += '<h3>发现的模式</h3>';
-                html += '<ul class="styled-list">';
-                results.patterns.forEach(p => {
-                    html += '<li>' + p + '</li>';
-                });
-                html += '</ul>';
-            }
-        }
-        
-        html += '</div>';
-        return html;
+    return html;
+}
+
+/**
+ * 渲染附图解读章节
+ */
+function renderSuppFiguresSection(data) {
+    const figures = data.supp_figures || {};
+    
+    let html = `
+        <h2>📎 补充材料</h2>
+    `;
+    
+    if (figures.figures && figures.figures.length > 0) {
+        figures.figures.forEach(fig => {
+            html += `
+                <div class="figure-card">
+                    <h3>${fig.id}: ${fig.title || '补充图表'}</h3>
+                    <div class="figure-content">
+                        <p>${fig.description || '—'}</p>
+                    </div>
+                </div>
+            `;
+        });
     }
     
-    renderFigures() {
-        // 渲染主图
-        let html = this.renderMainFigures();
-        // 渲染附图
-        html += this.renderSupplementaryFigures();
-        return html;
+    if (figures.summary) {
+        html += `
+            <div class="content-section">
+                <p>${figures.summary}</p>
+            </div>
+        `;
     }
     
-    renderMainFigures() {
-        const results = this.data.results;
-        if (!results) return '';
-        
-        let html = '<div id="section-main-figures" class="report-section">';
-        html += '<h2>主图详细解读</h2>';
-        
-        if (results.main_figures_html) {
-            html += results.main_figures_html;
-        } else if (results.figures_analysis && results.figures_analysis.length > 0) {
-            // 兼容旧格式
-            const mainFigures = results.figures_analysis.filter(fig => 
-                !fig.figure_id.toLowerCase().includes('supp') &&
-                !fig.figure_id.toLowerCase().includes('appendix')
-            );
-            
-            mainFigures.forEach(fig => {
-                html += '<div class="figure-card">';
-                html += '<div class="figure-header">';
-                html += '<span class="figure-badge">' + (fig.figure_id || '图表') + '</span>';
-                html += '<span>' + (fig.title || '无标题') + '</span>';
-                html += '</div>';
-                
-                if (fig.type) {
-                    html += '<p><strong>类型：</strong>' + fig.type + '</p>';
-                }
-                
-                if (fig.main_finding) {
-                    html += '<p><strong>主要发现：</strong>' + fig.main_finding + '</p>';
-                }
-                
-                if (fig.interpretation) {
-                    html += '<p><strong>解释：</strong>' + fig.interpretation + '</p>';
-                }
-                html += '</div>';
-            });
-        } else {
-            html += '<p style="color: var(--text-secondary);">暂无主图分析</p>';
-        }
-        
-        html += '</div>';
-        return html;
+    if (!figures.figures || figures.figures.length === 0) {
+        html += `
+            <div class="empty-state">
+                <div class="empty-text">暂无补充材料</div>
+            </div>
+        `;
     }
     
-    renderSupplementaryFigures() {
-        const results = this.data.results;
-        if (!results) return '';
-        
-        let html = '<div id="section-supp-figures" class="report-section">';
-        html += '<h2>附图详细解读</h2>';
-        
-        if (results.supplementary_figures_html) {
-            html += results.supplementary_figures_html;
-        } else if (results.figures_analysis && results.figures_analysis.length > 0) {
-            // 兼容旧格式
-            const suppFigures = results.figures_analysis.filter(fig => 
-                fig.figure_id.toLowerCase().includes('supp') ||
-                fig.figure_id.toLowerCase().includes('appendix')
-            );
-            
-            if (suppFigures.length > 0) {
-                suppFigures.forEach(fig => {
-                    html += '<div class="figure-card">';
-                    html += '<div class="figure-header">';
-                    html += '<span class="figure-badge">' + (fig.figure_id || '附图') + '</span>';
-                    html += '<span>' + (fig.title || '无标题') + '</span>';
-                    html += '</div>';
-                    
-                    if (fig.main_finding) {
-                        html += '<p><strong>主要发现：</strong>' + fig.main_finding + '</p>';
-                    }
-                    
-                    if (fig.interpretation) {
-                        html += '<p><strong>解释：</strong>' + fig.interpretation + '</p>';
-                    }
-                    html += '</div>';
-                });
-            } else {
-                html += '<p style="color: var(--text-secondary);">本文献无附图</p>';
-            }
-        } else {
-            html += '<p style="color: var(--text-secondary);">本文献无附图</p>';
-        }
-        
-        html += '</div>';
-        return html;
+    return html;
+}
+
+/**
+ * 渲染创新与展望章节
+ */
+function renderDiscussionSection(data) {
+    const discussion = data.discussion || {};
+    
+    let html = `
+        <h2>💡 创新与展望</h2>
+    `;
+    
+    if (discussion.innovations && discussion.innovations.length > 0) {
+        html += `
+            <div class="content-section">
+                <h3>创新点</h3>
+                <ul class="innovation-list">
+                    ${discussion.innovations.map(item => `<li>✨ ${item}</li>`).join('')}
+                </ul>
+            </div>
+        `;
     }
     
-    renderDiscussion() {
-        const disc = this.data.discussion;
-        if (!disc) return '';
-        
-        let html = '<div id="section-discussion" class="report-section">';
-        html += '<h2>创新与展望</h2>';
-        
-        if (disc.innovations && disc.innovations.length > 0) {
-            html += '<h3>研究创新</h3>';
-            disc.innovations.forEach(inn => {
-                html += '<div class="innovation-card">';
-                html += '<div class="innovation-title">💡 ' + (inn.aspect || '创新') + '</div>';
-                html += '<p>' + inn.description + '</p>';
-                if (inn.comparison) {
-                    html += '<p><small>对比：' + inn.comparison + '</small></p>';
-                }
-                html += '</div>';
-            });
-        }
-        
-        if (disc.contributions) {
-            html += '<h3>研究贡献</h3>';
-            
-            if (disc.contributions.theoretical && disc.contributions.theoretical.length > 0) {
-                html += '<h4>理论贡献</h4>';
-                html += '<ul class="styled-list">';
-                disc.contributions.theoretical.forEach(c => {
-                    html += '<li>' + c + '</li>';
-                });
-                html += '</ul>';
-            }
-            
-            if (disc.contributions.methodological && disc.contributions.methodological.length > 0) {
-                html += '<h4>方法贡献</h4>';
-                html += '<ul class="styled-list">';
-                disc.contributions.methodological.forEach(c => {
-                    html += '<li>' + c + '</li>';
-                });
-                html += '</ul>';
-            }
-            
-            if (disc.contributions.practical && disc.contributions.practical.length > 0) {
-                html += '<h4>实践贡献</h4>';
-                html += '<ul class="styled-list">';
-                disc.contributions.practical.forEach(c => {
-                    html += '<li>' + c + '</li>';
-                });
-                html += '</ul>';
-            }
-        }
-        
-        if (disc.limitations && disc.limitations.length > 0) {
-            html += '<h3>研究局限</h3>';
-            disc.limitations.forEach(lim => {
-                html += '<div class="limitation-card">';
-                html += '<strong>⚠️ ' + lim.limitation + '</strong>';
-                if (lim.impact) {
-                    html += '<p>影响：' + lim.impact + '</p>';
-                }
-                if (lim.future_work) {
-                    html += '<p>改进方向：' + lim.future_work + '</p>';
-                }
-                html += '</div>';
-            });
-        }
-        
-        if (disc.future_directions && disc.future_directions.length > 0) {
-            html += '<h3>未来研究方向</h3>';
-            html += '<ul class="styled-list">';
-            disc.future_directions.forEach(d => {
-                html += '<li>' + d + '</li>';
-            });
-            html += '</ul>';
-        }
-        
-        if (disc.conclusions && disc.conclusions.length > 0) {
-            html += '<h3>主要结论</h3>';
-            disc.conclusions.forEach((c, i) => {
-                html += '<div class="info-card">';
-                html += '<strong>结论 ' + (i + 1) + '</strong><br>';
-                html += c;
-                html += '</div>';
-            });
-        }
-        
-        html += '</div>';
-        return html;
+    if (discussion.significance) {
+        html += `
+            <div class="content-section">
+                <h3>研究意义</h3>
+                <p>${discussion.significance}</p>
+            </div>
+        `;
     }
+    
+    if (discussion.limitations && discussion.limitations.length > 0) {
+        html += `
+            <div class="content-section">
+                <h3>研究局限</h3>
+                <ul class="limitation-list">
+                    ${discussion.limitations.map(item => `<li>⚠️ ${item}</li>`).join('')}
+                </ul>
+            </div>
+        `;
+    }
+    
+    if (discussion.future_work && discussion.future_work.length > 0) {
+        html += `
+            <div class="content-section">
+                <h3>未来方向</h3>
+                <ul class="future-list">
+                    ${discussion.future_work.map(item => `<li>🔮 ${item}</li>`).join('')}
+                </ul>
+            </div>
+        `;
+    }
+    
+    if (!discussion.innovations && !discussion.significance) {
+        html += `
+            <div class="empty-state">
+                <div class="empty-text">讨论分析中...</div>
+            </div>
+        `;
+    }
+    
+    return html;
+}
+
+// 添加必要的样式
+const reportStyles = `
+<style>
+    /* 报告内容样式 */
+    .report-section h2 {
+        color: var(--primary);
+        font-size: 20px;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--border);
+    }
+    
+    .report-section h3 {
+        color: var(--text-primary);
+        font-size: 16px;
+        margin: 20px 0 12px;
+        font-weight: 600;
+    }
+    
+    .info-card {
+        background: var(--bg-main);
+        border-radius: 8px;
+        padding: 20px;
+        margin: 16px 0;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: 140px 1fr;
+        gap: 16px;
+        align-items: start;
+    }
+    
+    .info-label {
+        font-weight: 600;
+        color: var(--text-secondary);
+        font-size: 13px;
+    }
+    
+    .info-value {
+        color: var(--text-primary);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+    
+    .summary-box {
+        background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+        border-left: 4px solid var(--primary);
+        padding: 20px;
+        margin: 20px 0;
+        border-radius: 4px;
+    }
+    
+    .summary-box h3 {
+        color: var(--primary);
+        margin-top: 0;
+    }
+    
+    .content-section {
+        margin: 24px 0;
+        padding: 16px;
+        background: var(--bg-main);
+        border-radius: 8px;
+    }
+    
+    .content-section h3 {
+        margin-top: 0;
+        color: var(--primary);
+    }
+    
+    .content-section p {
+        line-height: 1.8;
+        color: var(--text-primary);
+        margin: 12px 0;
+    }
+    
+    .concept-list, .findings-list, .innovation-list, 
+    .limitation-list, .future-list {
+        list-style: none;
+        padding: 0;
+        margin: 12px 0;
+    }
+    
+    .concept-list li, .findings-list li, .innovation-list li,
+    .limitation-list li, .future-list li {
+        padding: 8px 0;
+        line-height: 1.6;
+        color: var(--text-primary);
+    }
+    
+    .steps-list {
+        padding-left: 20px;
+        margin: 12px 0;
+    }
+    
+    .steps-list li {
+        padding: 8px 0;
+        line-height: 1.6;
+        color: var(--text-primary);
+    }
+    
+    .tech-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px 0;
+    }
+    
+    .tech-tag {
+        display: inline-block;
+        padding: 4px 12px;
+        background: var(--primary);
+        color: white;
+        border-radius: 16px;
+        font-size: 13px;
+    }
+    
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin: 16px 0;
+    }
+    
+    .metric-item {
+        background: white;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+    }
+    
+    .metric-label {
+        display: block;
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin-bottom: 4px;
+    }
+    
+    .metric-value {
+        display: block;
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--primary);
+    }
+    
+    .figure-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 16px;
+        margin: 16px 0;
+    }
+    
+    .figure-card h3 {
+        margin-top: 0;
+        color: var(--primary);
+        font-size: 14px;
+    }
+    
+    .figure-content {
+        margin-top: 12px;
+    }
+    
+    .figure-content p {
+        margin: 8px 0;
+        line-height: 1.6;
+        font-size: 13px;
+    }
+    
+    .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 200px;
+        color: var(--text-secondary);
+    }
+    
+    .empty-text {
+        font-size: 14px;
+        opacity: 0.7;
+    }
+</style>
+`;
+
+// 自动插入样式
+if (!document.getElementById('report-styles')) {
+    const styleElement = document.createElement('div');
+    styleElement.id = 'report-styles';
+    styleElement.innerHTML = reportStyles;
+    document.head.appendChild(styleElement.firstElementChild);
 }
