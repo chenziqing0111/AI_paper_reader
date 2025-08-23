@@ -1,5 +1,5 @@
 """
-app.py - 主应用入口（修复流式分析）
+app.py - 主应用入口（完整修复版）
 """
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
@@ -21,6 +21,7 @@ from backend import (
     analyze_sections_streaming,
     generate_answer,
     merge_analysis_results,
+    get_default_result,
     logger
 )
 
@@ -64,12 +65,11 @@ def extract_text_from_pdf(pdf_file: bytes):
 # API 端点
 @app.post("/analyze-stream")
 async def analyze_pdf_stream(pdf: UploadFile = File(...)):
-    """分析上传的 PDF 文献 - 流式返回（修复版）"""
+    """分析上传的 PDF 文献 - 流式返回"""
     
     if not pdf.filename.endswith('.pdf'):
         raise HTTPException(status_code=400, detail="请上传 PDF 文件")
     
-    # 先读取PDF内容到内存
     try:
         pdf_bytes = await pdf.read()
     except Exception as e:
@@ -95,7 +95,7 @@ async def analyze_pdf_stream(pdf: UploadFile = File(...)):
             # 流式分析各部分
             partial_results = {}
             task_count = 0
-            total_tasks = 7  # 固定任务总数
+            total_tasks = 7
             
             async for result in analyze_sections_streaming(sections):
                 task_name = result["task"]
@@ -116,16 +116,11 @@ async def analyze_pdf_stream(pdf: UploadFile = File(...)):
                         'data': merged_data
                     }, ensure_ascii=False)}\n\n"
                     
-                    # 添加小延迟避免过快
                     await asyncio.sleep(0.1)
                     
                 else:
-                    # 任务失败也计入完成
                     task_count += 1
                     logger.warning(f"任务 {task_name} 失败: {result.get('error', 'Unknown error')}")
-                    
-                    # 使用默认值
-                    from backend import get_default_result
                     partial_results[task_name] = get_default_result(task_name)
                     
                     yield f"data: {json.dumps({
@@ -137,8 +132,6 @@ async def analyze_pdf_stream(pdf: UploadFile = File(...)):
             
             # 发送完整结果
             final_report = merge_analysis_results(partial_results)
-            
-            # 确保所有字段都存在
             ensure_complete_report(final_report)
             
             yield f"data: {json.dumps({
@@ -156,13 +149,12 @@ async def analyze_pdf_stream(pdf: UploadFile = File(...)):
         headers={
             "Cache-Control": "no-cache",
             "Connection": "keep-alive",
-            "X-Accel-Buffering": "no"  # 禁用 nginx 缓冲
+            "X-Accel-Buffering": "no"
         }
     )
 
 def ensure_complete_report(report):
     """确保报告包含所有必要字段"""
-    # 添加缺失的顶级字段
     default_fields = {
         'title': '待解析',
         'title_cn': '待解析',
@@ -177,7 +169,6 @@ def ensure_complete_report(report):
         if field not in report:
             report[field] = default_value
     
-    # 确保复杂字段存在
     if 'background' not in report:
         report['background'] = {
             'motivation': '见详细分析',
@@ -221,27 +212,23 @@ def ensure_complete_report(report):
 
 @app.post("/analyze")
 async def analyze_pdf(pdf: UploadFile = File(...)):
-    """分析上传的 PDF 文献 - 完整分析（兼容旧版）"""
+    """分析上传的 PDF 文献 - 完整分析"""
     if not pdf.filename.endswith('.pdf'):
         raise HTTPException(status_code=400, detail="请上传 PDF 文件")
     
     try:
-        # 读取 PDF
         pdf_bytes = await pdf.read()
         full_text, page_texts = extract_text_from_pdf(pdf_bytes)
         
         if len(full_text) < 100:
             raise HTTPException(status_code=400, detail="PDF 文本内容过少")
         
-        # 识别论文各部分
         logger.info("正在识别论文结构...")
         sections = identify_sections(full_text, page_texts)
         
-        # 并行分析各部分
         logger.info("正在并行分析各部分...")
         analysis = await analyze_sections_parallel(sections)
         
-        # 确保报告完整
         ensure_complete_report(analysis)
         
         logger.info("分析完成")
@@ -262,41 +249,24 @@ async def ask_question(request: QuestionRequest):
 
 @app.get("/", response_class=HTMLResponse)
 async def root():
-    """返回前端页面"""
-    # 读取JavaScript文件内容
-    frontend_js = ""
-    report_renderer_js = ""
+    """返回前端页面 - 使用静态文件或内嵌代码"""
     
+    # 尝试从静态文件读取
     try:
-        if os.path.exists('static/frontend.js'):
-            with open('static/frontend.js', 'r', encoding='utf-8') as f:
-                frontend_js = f.read()
-        else:
-            # 使用内嵌的修复版代码
-            frontend_js = get_embedded_frontend_js()
-    except Exception as e:
-        logger.error(f"读取frontend.js失败: {e}")
-        frontend_js = get_embedded_frontend_js()
+        # 读取外部静态文件
+        with open('static/index.html', 'r', encoding='utf-8') as f:
+            return HTMLResponse(content=f.read())
+    except:
+        pass
     
-    try:
-        if os.path.exists('static/report-renderer.js'):
-            with open('static/report-renderer.js', 'r', encoding='utf-8') as f:
-                report_renderer_js = f.read()
-        else:
-            # 使用内嵌的修复版代码
-            report_renderer_js = get_embedded_report_renderer_js()
-    except Exception as e:
-        logger.error(f"读取report-renderer.js失败: {e}")
-        report_renderer_js = get_embedded_report_renderer_js()
-    
-    # HTML模板
-    html = f"""<!DOCTYPE html>
+    # 如果静态文件不存在，返回内嵌的HTML
+    html = """<!DOCTYPE html>
 <html lang="zh">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>文献深度分析助手</title>
-    {get_styles()}
+    <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
     <div class="container">
@@ -411,33 +381,13 @@ async def root():
         </div>
     </div>
     
-    <script>
-        {frontend_js}
-        
-        {report_renderer_js}
-    </script>
+    <!-- 加载JavaScript文件 -->
+    <script src="/static/frontend.js"></script>
+    <script src="/static/report-renderer.js"></script>
 </body>
 </html>"""
     
-    return html
-
-def get_styles():
-    """返回CSS样式"""
-    return """<style>
-        /* 基础样式和之前相同，这里省略重复内容 */
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        /* ... 其他样式保持不变 ... */
-    </style>"""
-
-def get_embedded_frontend_js():
-    """返回内嵌的前端JS代码"""
-    # 这里返回修复版的frontend.js内容
-    return "/* 前端JS代码 */"
-
-def get_embedded_report_renderer_js():
-    """返回内嵌的报告渲染器JS代码"""
-    # 这里返回修复版的report-renderer.js内容
-    return "/* 报告渲染器JS代码 */"
+    return HTMLResponse(content=html)
 
 # 健康检查
 @app.get("/health")
@@ -455,8 +405,10 @@ if __name__ == "__main__":
     print("   app.py           - 主应用入口")
     print("   backend.py       - 后端分析逻辑")
     print("   static/")
-    print("     ├── frontend.js      - 前端逻辑")
-    print("     └── report-renderer.js - 报告渲染")
+    print("     ├── styles.css        - 样式文件")
+    print("     ├── frontend.js       - 前端逻辑")
+    print("     ├── report-renderer.js - 报告渲染")
+    print("     └── index.html        - HTML页面（可选）")
     print("=" * 60)
     print("🌐 浏览器访问: http://localhost:8000")
     print("=" * 60)

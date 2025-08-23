@@ -1,266 +1,6 @@
-/**
- * styles.css - 文献分析工具样式文件
- * 黑白深蓝配色，专业简洁
- */
+/* streaming-styles.css - 流式渲染专用样式 */
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-:root {
-    --primary: #1e3a8a;
-    --primary-dark: #1e2a5a;
-    --primary-light: #3b82f6;
-    --accent: #10b981;
-    --bg-main: #f8fafc;
-    --bg-white: #ffffff;
-    --text-primary: #1e293b;
-    --text-secondary: #64748b;
-    --border: #e2e8f0;
-    --shadow: rgba(0, 0, 0, 0.1);
-    --error: #ef4444;
-    --warning: #f59e0b;
-    --success: #10b981;
-}
-
-body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-    height: 100vh;
-    display: flex;
-    background: var(--bg-main);
-    color: var(--text-primary);
-    overflow: hidden;
-}
-
-/* ==================== 布局容器 ==================== */
-
-.container {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    padding: 20px;
-    gap: 12px;
-}
-
-/* 左侧容器 - 40% */
-.left-container {
-    width: 40%;
-    min-width: 400px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-/* 右侧容器 - 60% */
-.right-container {
-    flex: 1;
-    min-width: 500px;
-    display: flex;
-}
-
-/* ==================== 面板样式 ==================== */
-
-.panel {
-    background: var(--bg-white);
-    border-radius: 12px;
-    box-shadow: 0 1px 3px var(--shadow);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
-/* PDF 面板 */
-.pdf-panel {
-    flex: 1.2;
-}
-
-/* 聊天面板 */
-.chat-panel {
-    flex: 1;
-    min-height: 300px;
-}
-
-/* 报告面板 */
-.report-panel {
-    flex: 1;
-}
-
-/* 面板头部 */
-.panel-header {
-    padding: 16px 20px;
-    background: var(--bg-white);
-    border-bottom: 1px solid var(--border);
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text-primary);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.panel-header-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.panel-header-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.panel-header .icon {
-    color: var(--primary);
-}
-
-/* 面板内容 */
-.panel-content {
-    flex: 1;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-}
-
-/* ==================== 工具按钮 ==================== */
-
-.tool-btn {
-    padding: 4px 8px;
-    background: transparent;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    color: var(--text-secondary);
-    font-size: 12px;
-    cursor: pointer;
-    transition: all 0.3s;
-}
-
-.tool-btn:hover {
-    background: var(--primary);
-    color: white;
-    border-color: var(--primary);
-}
-
-/* 缩放控制 */
-.zoom-controls {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 2px 4px;
-    background: var(--bg-main);
-    border-radius: 4px;
-}
-
-.zoom-btn {
-    width: 24px;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: none;
-    color: var(--text-secondary);
-    cursor: pointer;
-    border-radius: 4px;
-    transition: all 0.2s;
-}
-
-.zoom-btn:hover {
-    background: var(--primary);
-    color: white;
-}
-
-.zoom-level {
-    font-size: 11px;
-    color: var(--text-secondary);
-    min-width: 40px;
-    text-align: center;
-}
-
-/* ==================== 全屏模式 ==================== */
-
-.fullscreen-mode .left-container,
-.fullscreen-mode .resizer-vertical {
-    display: none;
-}
-
-.fullscreen-mode .right-container {
-    width: 100% !important;
-}
-
-/* ==================== 分析进度（报告区域中心） ==================== */
-
-.analysis-progress-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 400px;
-    padding: 40px;
-}
-
-.progress-steps {
-    display: flex;
-    gap: 30px;
-    margin-top: 40px;
-    flex-wrap: wrap;
-    justify-content: center;
-}
-
-.progress-step {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    opacity: 0.5;
-    transition: all 0.3s;
-}
-
-.progress-step.active {
-    opacity: 1;
-}
-
-.progress-step.done {
-    opacity: 1;
-}
-
-.step-dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--border);
-    transition: all 0.3s;
-}
-
-.progress-step.active .step-dot {
-    background: var(--accent);
-    animation: pulse 1.5s infinite;
-    width: 14px;
-    height: 14px;
-}
-
-.progress-step.done .step-dot {
-    background: var(--success);
-}
-
-.step-label {
-    font-size: 12px;
-    color: var(--text-secondary);
-    text-align: center;
-}
-
-.progress-step.active .step-label {
-    color: var(--primary);
-    font-weight: 500;
-}
-
-.progress-step.done .step-label {
-    color: var(--success);
-}
-
-/* ==================== 部分加载状态 ==================== */
+/* ==================== 加载状态 ==================== */
 
 .section-loading {
     display: flex;
@@ -271,30 +11,73 @@ body {
     padding: 40px;
 }
 
-.section-content {
-    animation: fadeIn 0.5s;
-}
-
-.section-completed {
-    position: relative;
-}
-
-.section-completed::before {
-    content: "✓";
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    width: 24px;
-    height: 24px;
-    background: var(--success);
-    color: white;
+.loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--primary);
     border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    animation: spin 1s linear infinite;
+}
+
+.loading-text {
+    margin-top: 16px;
+    color: var(--text-secondary);
     font-size: 14px;
-    font-weight: bold;
-    animation: scaleIn 0.3s;
+    animation: pulse-text 1.5s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes pulse-text {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+}
+
+/* ==================== 章节状态指示 ==================== */
+
+.report-section {
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.report-section[data-status="waiting"] {
+    opacity: 0.7;
+}
+
+.report-section[data-status="loading"] .section-loading {
+    display: flex;
+}
+
+.report-section[data-status="completed"] {
+    opacity: 1;
+}
+
+.report-section[data-status="completed"] .section-content {
+    animation: fadeInUp 0.5s ease;
+}
+
+.report-section[data-status="failed"] {
+    opacity: 0.8;
+}
+
+/* 状态标记 */
+.status-check {
+    display: inline-block;
+    color: var(--success);
+    font-size: 16px;
+    margin-left: 8px;
+    animation: scaleIn 0.3s ease;
+}
+
+.status-error {
+    display: inline-block;
+    color: var(--error);
+    font-size: 16px;
+    margin-left: 8px;
+    animation: shake 0.3s ease;
 }
 
 @keyframes scaleIn {
@@ -308,85 +91,119 @@ body {
     }
 }
 
-/* ==================== 标签状态指示器 ==================== */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
 
-.tab-item .status-icon {
+/* ==================== 内容渐入动画 ==================== */
+
+.section-content {
+    opacity: 0;
+    transform: translateY(10px);
+}
+
+.section-content.fade-in {
+    animation: fadeInUp 0.5s ease forwards;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==================== 标签完成状态 ==================== */
+
+.tab-item {
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.tab-item.completed {
+    font-weight: 500;
+}
+
+.tab-check {
     display: inline-block;
+    color: var(--success);
     font-size: 12px;
-    vertical-align: middle;
+    margin-left: 4px;
+    animation: fadeIn 0.3s ease;
 }
 
-.tab-item.loading::after {
-    content: "";
-    display: inline-block;
-    width: 10px;
-    height: 10px;
-    margin-left: 6px;
-    border: 2px solid var(--border);
-    border-top-color: var(--primary);
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
-/* ==================== 增量渲染过渡效果 ==================== */
+/* ==================== 错误状态 ==================== */
 
-.report-section {
-    opacity: 1;
-    transition: opacity 0.3s;
+.error-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 150px;
+    padding: 24px;
+    background: #fef2f2;
+    border-radius: 8px;
+    margin: 16px 0;
 }
 
-.report-section.updating {
-    opacity: 0.7;
+.error-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
 }
 
-.content-placeholder {
-    background: linear-gradient(
-        90deg,
-        var(--bg-main) 0%,
-        var(--border) 50%,
-        var(--bg-main) 100%
-    );
-    background-size: 200% 100%;
-    animation: shimmer 1.5s infinite;
-    height: 20px;
-    border-radius: 4px;
-    margin: 10px 0;
+.error-text {
+    color: var(--error);
+    font-weight: 500;
+    margin-bottom: 8px;
 }
 
-@keyframes shimmer {
-    0% {
-        background-position: -200% 0;
-    }
-    100% {
-        background-position: 200% 0;
-    }
+.error-detail {
+    color: var(--text-secondary);
+    font-size: 13px;
+    text-align: center;
 }
 
-/* ==================== 实时更新提示 ==================== */
+/* ==================== 实时进度指示器 ==================== */
 
-.live-indicator {
+.live-progress {
     position: fixed;
     top: 20px;
     right: 20px;
-    background: var(--success);
-    color: white;
-    padding: 8px 16px;
-    border-radius: 20px;
-    font-size: 12px;
+    background: var(--bg-white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 20px;
+    box-shadow: 0 2px 8px var(--shadow);
     display: flex;
     align-items: center;
-    gap: 8px;
-    animation: slideIn 0.3s;
+    gap: 12px;
     z-index: 1000;
+    animation: slideIn 0.3s ease;
 }
 
-.live-indicator::before {
-    content: "";
+.live-progress-dot {
     width: 8px;
     height: 8px;
-    background: white;
+    background: var(--success);
     border-radius: 50%;
     animation: blink 1s infinite;
+}
+
+.live-progress-text {
+    font-size: 13px;
+    color: var(--text-primary);
+    font-weight: 500;
 }
 
 @keyframes slideIn {
@@ -401,535 +218,344 @@ body {
 }
 
 @keyframes blink {
-    0%, 100% {
-        opacity: 1;
-    }
-    50% {
-        opacity: 0.3;
-    }
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+/* ==================== 骨架屏效果 ==================== */
+
+.skeleton {
+    background: linear-gradient(
+        90deg,
+        var(--bg-main) 0%,
+        #e5e7eb 50%,
+        var(--bg-main) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 4px;
+}
+
+.skeleton-title {
+    height: 24px;
+    width: 60%;
+    margin-bottom: 16px;
+}
+
+.skeleton-text {
+    height: 16px;
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+.skeleton-text:last-child {
+    width: 80%;
+}
+
+@keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+/* ==================== 渐进式渲染提示 ==================== */
+
+.progressive-hint {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: var(--accent);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+    animation: pulse 2s infinite;
 }
 
 @keyframes pulse {
-    0%, 100% { 
-        transform: scale(1); 
-        opacity: 1; 
+    0%, 100% {
+        transform: scale(1);
+        opacity: 0.9;
     }
-    50% { 
-        transform: scale(1.2); 
-        opacity: 0.7; 
+    50% {
+        transform: scale(1.05);
+        opacity: 1;
     }
 }
 
-/* ==================== 导航标签 ==================== */
+/* ==================== 内容区域样式 ==================== */
 
-.report-tabs {
-    display: none;
+.content-section {
+    margin: 20px 0;
+    padding: 16px;
     background: var(--bg-main);
-    border-bottom: 1px solid var(--border);
-    overflow-x: auto;
-    flex-shrink: 0;
+    border-radius: 8px;
+    animation: fadeIn 0.3s ease;
 }
 
-.tab-item {
-    padding: 12px 20px;
-    background: transparent;
-    border: none;
-    color: var(--text-secondary);
-    font-size: 13px;
-    cursor: pointer;
-    transition: all 0.3s;
-    border-bottom: 2px solid transparent;
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-
-.tab-item:hover {
+.content-section h3 {
+    margin-top: 0;
+    margin-bottom: 12px;
     color: var(--primary);
-    background: rgba(30, 58, 138, 0.05);
-}
-
-.tab-item.active {
-    color: var(--primary);
-    border-bottom-color: var(--primary);
-    background: var(--bg-white);
-}
-
-/* ==================== 报告内容 ==================== */
-
-.report-content-wrapper {
-    flex: 1;
-    overflow-y: auto;
-    overflow-x: hidden;
-}
-
-.report-content {
-    padding: 24px;
-}
-
-.report-section {
-    display: none;
-}
-
-.report-section.active {
-    display: block;
-}
-
-.report-section h2 {
-    color: var(--primary);
-    font-size: 20px;
-    margin: 0 0 20px;
-    padding-bottom: 10px;
-    border-bottom: 2px solid var(--border);
-}
-
-.report-section h3 {
-    color: var(--text-primary);
     font-size: 16px;
-    margin: 24px 0 12px;
     font-weight: 600;
 }
 
-.report-section h4 {
-    color: var(--text-primary);
-    font-size: 14px;
-    margin: 16px 0 8px;
-    font-weight: 600;
-}
-
-.report-section p {
+.content-section p {
     line-height: 1.7;
-    color: var(--text-secondary);
+    color: var(--text-primary);
+    margin: 8px 0;
+}
+
+/* 列表样式 */
+.steps-list {
+    padding-left: 20px;
     margin: 12px 0;
 }
 
-/* ==================== 信息卡片 ==================== */
+.steps-list li {
+    padding: 6px 0;
+    line-height: 1.6;
+    color: var(--text-primary);
+}
 
-.info-card {
-    background: var(--bg-main);
-    border-radius: 8px;
-    padding: 16px;
+.findings-list,
+.innovation-list,
+.limitation-list,
+.future-list {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0;
+}
+
+.findings-list li,
+.innovation-list li,
+.limitation-list li,
+.future-list li {
+    padding: 8px 0;
+    line-height: 1.6;
+    color: var(--text-primary);
+}
+
+/* 技术标签 */
+.tech-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.tech-tag {
+    display: inline-block;
+    padding: 4px 12px;
+    background: var(--primary);
+    color: white;
+    border-radius: 16px;
+    font-size: 13px;
+    animation: fadeIn 0.3s ease;
+}
+
+/* 指标网格 */
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
     margin: 16px 0;
 }
 
-.info-grid {
-    display: grid;
-    grid-template-columns: 140px 1fr;
-    gap: 12px;
+.metric-item {
+    background: white;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    animation: fadeIn 0.3s ease;
 }
 
-.info-label {
-    font-weight: 600;
+.metric-label {
+    display: block;
+    font-size: 12px;
     color: var(--text-secondary);
-    font-size: 13px;
+    margin-bottom: 4px;
 }
 
-.info-value {
-    color: var(--text-primary);
-    font-size: 13px;
+.metric-value {
+    display: block;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--primary);
 }
 
-/* ==================== 图表分析卡片 ==================== */
-
+/* 图表卡片 */
 .figure-card {
+    background: white;
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 16px;
     margin: 16px 0;
-    background: var(--bg-white);
+    animation: fadeIn 0.3s ease;
 }
 
-.figure-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
+.figure-card h3 {
+    margin-top: 0;
     color: var(--primary);
+    font-size: 14px;
     font-weight: 600;
 }
 
-.figure-badge {
-    background: var(--primary);
-    color: white;
-    padding: 2px 8px;
+.figure-content {
+    margin-top: 12px;
+}
+
+.figure-content p {
+    margin: 8px 0;
+    line-height: 1.6;
+    font-size: 13px;
+    color: var(--text-primary);
+}
+
+/* 摘要框 */
+.summary-box {
+    background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+    border-left: 4px solid var(--primary);
+    padding: 20px;
+    margin: 20px 0;
     border-radius: 4px;
-    font-size: 11px;
+    animation: fadeIn 0.3s ease;
 }
 
-/* ==================== 列表样式 ==================== */
-
-.styled-list {
-    list-style: none;
-    padding: 0;
+.summary-box h3 {
+    color: var(--primary);
+    margin-top: 0;
+    margin-bottom: 12px;
 }
 
-.styled-list li {
-    padding: 8px 0;
-    padding-left: 20px;
+.summary-box p {
+    color: var(--text-primary);
+    line-height: 1.7;
+}
+/* ==================== 流式渲染相关样式 ==================== */
+
+/* 全局进度条 */
+.global-progress {
+    background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 24px;
+    border-left: 4px solid var(--primary);
+}
+
+.progress-header h3 {
+    color: var(--primary);
+    font-size: 18px;
+    margin: 0 0 8px 0;
+}
+
+.progress-text {
+    color: var(--text-secondary);
+    font-size: 14px;
+    display: block;
+    margin-bottom: 16px;
+}
+
+.progress-bar-container {
+    height: 6px;
+    background: rgba(30, 58, 138, 0.1);
+    border-radius: 3px;
+    overflow: hidden;
     position: relative;
 }
 
-.styled-list li:before {
-    content: "▸";
-    position: absolute;
-    left: 0;
-    color: var(--primary);
-}
-
-/* ==================== 特殊卡片 ==================== */
-
-/* 创新点卡片 */
-.innovation-card {
-    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
-    border-left: 4px solid var(--primary);
-    padding: 16px;
-    margin: 16px 0;
-    border-radius: 4px;
-}
-
-.innovation-title {
-    font-weight: 600;
-    color: var(--primary);
-    margin-bottom: 8px;
-}
-
-/* 局限性卡片 */
-.limitation-card {
-    background: #fef2f2;
-    border-left: 4px solid var(--error);
-    padding: 16px;
-    margin: 16px 0;
-    border-radius: 4px;
-}
-
-/* ==================== PDF 查看器 ==================== */
-
-#pdf-viewer {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    color: var(--text-secondary);
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary-light), var(--primary));
+    border-radius: 3px;
+    width: 0%;
+    transition: width 0.5s ease;
     position: relative;
     overflow: hidden;
 }
 
-#pdf-viewer iframe {
-    width: 100%;
-    height: 100%;
-    border: none;
-    border-radius: 8px;
-    background: var(--bg-white);
-    transform-origin: top left;
+.progress-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.3),
+        transparent
+    );
+    animation: shimmer 2s infinite;
 }
 
-/* 上传区域 */
-.upload-area {
+@keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+/* 标签状态指示 */
+.tab-item {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 20px;
-    padding: 40px;
-}
-
-.upload-icon {
-    width: 64px;
-    height: 64px;
-    color: var(--border);
-}
-
-.upload-btn {
-    padding: 10px 24px;
-    background: var(--primary);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background 0.3s;
-}
-
-.upload-btn:hover {
-    background: var(--primary-dark);
-}
-
-/* ==================== 聊天区域 ==================== */
-
-.chat-messages {
-    flex: 1;
-    padding: 16px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.message {
-    padding: 8px 12px;
-    border-radius: 10px;
-    max-width: 85%;
-    word-wrap: break-word;
-    animation: fadeIn 0.3s;
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-/* Markdown样式支持 */
-.message strong {
-    font-weight: 600;
-    color: inherit;
-}
-
-.message em {
-    font-style: italic;
-}
-
-.message code {
-    background: rgba(0, 0, 0, 0.1);
-    padding: 1px 4px;
-    border-radius: 3px;
-    font-family: 'Consolas', 'Monaco', monospace;
-    font-size: 12px;
-}
-
-.message pre {
-    background: rgba(0, 0, 0, 0.05);
-    padding: 8px;
-    border-radius: 4px;
-    overflow-x: auto;
-    margin: 8px 0;
-}
-
-.message pre code {
-    background: none;
-    padding: 0;
-}
-
-.message ul, .message ol {
-    margin: 8px 0;
-    padding-left: 20px;
-}
-
-.message li {
-    margin: 4px 0;
-}
-
-.message p {
-    margin: 8px 0;
-}
-
-.message p:first-child {
-    margin-top: 0;
-}
-
-.message p:last-child {
-    margin-bottom: 0;
-}
-
-@keyframes fadeIn {
-    from { 
-        opacity: 0; 
-        transform: translateY(5px); 
-    }
-    to { 
-        opacity: 1; 
-        transform: translateY(0); 
-    }
-}
-
-.message.user {
-    background: var(--primary);
-    color: white;
-    align-self: flex-end;
-    border-bottom-right-radius: 4px;
-}
-
-.message.assistant {
-    background: var(--bg-main);
-    color: var(--text-primary);
-    align-self: flex-start;
-    border-bottom-left-radius: 4px;
-}
-
-.message.system {
-    background: linear-gradient(135deg, var(--bg-main), rgba(30, 58, 138, 0.05));
-    color: var(--text-secondary);
-    align-self: center;
-    font-size: 13px;
-    text-align: center;
-    border: 1px solid var(--border);
-}
-
-/* 输入区域 */
-.chat-input {
-    display: flex;
-    padding: 16px;
-    border-top: 1px solid var(--border);
-    gap: 10px;
-    background: var(--bg-main);
-    flex-shrink: 0;
-}
-
-.chat-input input {
-    flex: 1;
-    padding: 10px 16px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    font-size: 14px;
-    outline: none;
-    transition: border-color 0.3s;
-    background: var(--bg-white);
-}
-
-.chat-input input:focus {
-    border-color: var(--primary);
-}
-
-.chat-input button {
-    padding: 10px 20px;
-    background: var(--primary);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    cursor: pointer;
-    transition: background 0.3s;
-    font-weight: 500;
-}
-
-.chat-input button:hover:not(:disabled) {
-    background: var(--primary-dark);
-}
-
-.chat-input button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-/* ==================== 分隔条 ==================== */
-
-.resizer-vertical {
-    width: 4px;
-    background: var(--border);
-    cursor: col-resize;
+    gap: 6px;
     position: relative;
-    transition: background 0.3s;
-    flex-shrink: 0;
 }
 
-.resizer-vertical:hover {
-    background: var(--primary-light);
+.tab-title {
+    font-size: 13px;
 }
 
-.resizer-horizontal {
-    height: 4px;
-    background: var(--border);
-    cursor: row-resize;
-    transition: background 0.3s;
-    flex-shrink: 0;
+.tab-status {
+    font-size: 12px;
+    display: inline-block;
+    min-width: 16px;
+    text-align: center;
 }
 
-.resizer-horizontal:hover {
-    background: var(--primary-light);
-}
-
-/* ==================== 思考动画 ==================== */
-
-.thinking-indicator {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 8px 12px;
-    background: var(--bg-main);
-    border-radius: 12px;
-    margin: 8px 0;
-}
-
-.thinking-dot {
-    width: 8px;
-    height: 8px;
-    background: var(--primary);
-    border-radius: 50%;
-    animation: thinking 1.4s ease-in-out infinite;
-}
-
-.thinking-dot:nth-child(1) { 
-    animation-delay: -0.32s; 
-}
-
-.thinking-dot:nth-child(2) { 
-    animation-delay: -0.16s; 
-}
-
-.thinking-dot:nth-child(3) { 
-    animation-delay: 0; 
-}
-
-@keyframes thinking {
-    0%, 80%, 100% {
-        transform: scale(0.8);
-        opacity: 0.5;
-    }
-    40% {
-        transform: scale(1.2);
-        opacity: 1;
-    }
-}
-
-/* ==================== 滚动条 ==================== */
-
-::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-}
-
-::-webkit-scrollbar-track {
-    background: var(--bg-main);
-    border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb {
-    background: var(--border);
-    border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-    background: var(--text-secondary);
-}
-
-/* ==================== 空状态 ==================== */
-
-.empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
+.tab-item .tab-status {
     color: var(--text-secondary);
-    gap: 16px;
-    padding: 40px;
+    opacity: 0.6;
 }
 
-.empty-icon {
-    font-size: 48px;
-    opacity: 0.3;
+.tab-item.active .tab-status {
+    opacity: 1;
 }
 
-.empty-text {
-    font-size: 14px;
+/* 章节头部 */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
 }
 
-/* ==================== 加载动画 ==================== */
+.section-header h2 {
+    margin: 0;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    flex: 1;
+}
 
-.loading-container {
+.section-timer {
+    font-size: 12px;
+    color: var(--text-secondary);
+    background: var(--bg-main);
+    padding: 4px 12px;
+    border-radius: 12px;
+    margin-left: 12px;
+}
+
+/* 加载状态优化 */
+.section-loading {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    height: 300px;
-    gap: 20px;
+    min-height: 200px;
+    padding: 40px;
 }
 
 .loading-spinner {
@@ -942,112 +568,248 @@ body {
 }
 
 .loading-text {
+    margin-top: 16px;
     color: var(--text-secondary);
     font-size: 14px;
+    animation: pulse-text 1.5s ease-in-out infinite;
 }
 
 @keyframes spin {
-    to { 
-        transform: rotate(360deg); 
+    to { transform: rotate(360deg); }
+}
+
+@keyframes pulse-text {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+}
+
+/* 内容渐入动画 */
+.section-content.fade-in {
+    animation: fadeInUp 0.5s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }
 
-/* ==================== 表格样式 ==================== */
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 20px 0;
-    font-size: 14px;
+/* 错误状态 */
+.error-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 150px;
+    padding: 24px;
+    background: #fef2f2;
+    border-radius: 8px;
+    margin: 16px 0;
 }
 
-th {
-    background: var(--bg-main);
-    padding: 12px;
-    text-align: left;
-    font-weight: 600;
-    color: var(--text-primary);
-    border-bottom: 2px solid var(--border);
+.error-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
 }
 
-td {
-    padding: 12px;
-    border-bottom: 1px solid var(--border);
+.error-text {
+    color: var(--error);
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.error-detail {
     color: var(--text-secondary);
+    font-size: 13px;
+    text-align: center;
 }
 
-/* ==================== 响应式设计 ==================== */
-
-@media (max-width: 1200px) {
-    .container {
-        padding: 12px;
-    }
-    
-    .left-container {
-        min-width: 350px;
-    }
-    
-    .right-container {
-        min-width: 400px;
-    }
+/* 空状态优化 */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 150px;
+    color: var(--text-secondary);
+    gap: 12px;
+    padding: 24px;
 }
 
-@media (max-width: 768px) {
-    .container {
-        flex-direction: column;
-        padding: 8px;
-    }
-    
-    .left-container,
-    .right-container {
-        width: 100% !important;
-        min-width: unset;
-    }
-    
-    .resizer-vertical {
-        display: none;
-    }
-    
-    .pdf-panel {
-        height: 300px;
-        flex: none;
-    }
-    
-    .chat-panel {
-        height: 200px;
-        flex: none;
-    }
+.empty-icon {
+    font-size: 48px;
+    opacity: 0.3;
 }
 
-/* ==================== 打印样式 ==================== */
+.empty-text {
+    font-size: 14px;
+    opacity: 0.7;
+}
 
-@media print {
-    .container {
-        padding: 0;
-    }
-    
-    .panel-header,
-    .resizer-vertical,
-    .resizer-horizontal,
-    .chat-panel,
-    .pdf-panel {
-        display: none;
-    }
-    
-    .right-container {
-        width: 100% !important;
-    }
-    
-    .report-tabs {
-        display: none !important;
-    }
-    
-    .report-section {
-        display: block !important;
-        page-break-inside: avoid;
-    }
-    
-    .report-content {
-        padding: 20px;
-    }
+/* 内容区域样式补充 */
+.info-card {
+    background: var(--bg-main);
+    border-radius: 8px;
+    padding: 20px;
+    margin: 16px 0;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+.info-label {
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.info-value {
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.summary-box {
+    background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+    border-left: 4px solid var(--primary);
+    padding: 20px;
+    margin: 20px 0;
+    border-radius: 4px;
+}
+
+.summary-box h3 {
+    color: var(--primary);
+    margin-top: 0;
+    margin-bottom: 12px;
+    font-size: 16px;
+}
+
+.summary-box p {
+    color: var(--text-primary);
+    line-height: 1.7;
+    margin: 0;
+}
+
+.content-section {
+    margin: 20px 0;
+    padding: 16px;
+    background: var(--bg-main);
+    border-radius: 8px;
+}
+
+.content-section h3 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    color: var(--primary);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.content-section p {
+    line-height: 1.7;
+    color: var(--text-primary);
+    margin: 8px 0;
+}
+
+/* 列表样式 */
+.concept-list,
+.steps-list,
+.findings-list,
+.innovation-list,
+.limitation-list,
+.future-list {
+    margin: 12px 0;
+    padding-left: 20px;
+}
+
+.concept-list li,
+.findings-list li,
+.innovation-list li,
+.limitation-list li,
+.future-list li {
+    padding: 6px 0;
+    line-height: 1.6;
+    color: var(--text-primary);
+}
+
+/* 技术标签 */
+.tech-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.tech-tag {
+    display: inline-block;
+    padding: 4px 12px;
+    background: var(--primary);
+    color: white;
+    border-radius: 16px;
+    font-size: 13px;
+}
+
+/* 指标网格 */
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+}
+
+.metric-item {
+    background: white;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+}
+
+.metric-label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+
+.metric-value {
+    display: block;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--primary);
+}
+
+/* 图表卡片 */
+.figure-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 16px 0;
+}
+
+.figure-card h3 {
+    margin-top: 0;
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.figure-content {
+    margin-top: 12px;
+}
+
+.figure-content p {
+    margin: 8px 0;
+    line-height: 1.6;
+    font-size: 13px;
+    color: var(--text-primary);
 }
